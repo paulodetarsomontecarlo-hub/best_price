@@ -11,9 +11,15 @@ let plan = null, planLine = null;   // roteirizador: {data, from, to, ids:Set}
 
 const map = L.map('map', {zoomControl: false, center: [-21.23, -56.94], zoom: 6, minZoom: 4});
 L.control.zoom({position: 'bottomright'}).addTo(map);
-const attr = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-// mapa colorido com rodovias (verde/laranja/rosa), cidades e rótulos já incluídos no tile
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: attr, maxZoom: 19}).addTo(map);
+const attr = 'Esri, HERE, Garmin, OpenStreetMap';
+// camadas: fundo cinza < rodovias (azul) < rota < nomes de cidades < pins
+const rodPane = map.createPane('rodovias'); rodPane.style.zIndex = 300; rodPane.classList.add('rod-pane');
+map.createPane('rota').style.zIndex = 350;
+map.createPane('nomes').style.zIndex = 450; map.getPane('nomes').style.pointerEvents = 'none';
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
+L.tileLayer(ESRI + 'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {attribution: attr, maxZoom: 19, className: 'tiles-gray'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, pane: 'rodovias'}).addTo(map);
+L.tileLayer(ESRI + 'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, pane: 'nomes'}).addTo(map);
 const labels = L.layerGroup();  // (rótulos vêm no próprio tile; mantido só para a lógica de zoom)
 
 const legend = L.control({position: 'bottomleft'});
@@ -28,7 +34,15 @@ legend.addTo(map);
 const bestBox = L.control({position: 'bottomright'});
 bestBox.onAdd = () => {
   const d = L.DomUtil.create('div', 'bestbox');
+  d.innerHTML = '<div class="bbs"></div><div class="acts"><a class="act help" id="helpBtn" target="_blank" rel="noopener">💬 Ajuda</a><button type="button" class="act note" id="noteBtn">📎 Anexar nota</button></div>';
   L.DomEvent.disableClickPropagation(d);
+  d.querySelector('#helpBtn').onclick = ev => {
+    const who = ($('#userName')?.textContent || '').replace('…', '').trim();
+    ev.currentTarget.href = `https://wa.me/${waNumber}?text=` + encodeURIComponent('Olá! Preciso de ajuda com o Pin Verde.' + (who ? ' (' + who + ')' : ''));
+  };
+  d.querySelector('#noteBtn').onclick = () => {
+    document.querySelector('#tabs button[data-tab="claim"]').click(); toggle(true);
+  };
   d.onclick = e => {
     const c = e.target.closest('.bb[data-id]'); if (!c) return;
     const s = stations.find(x => x.id === +c.dataset.id), m = markers.get(+c.dataset.id);
@@ -40,7 +54,7 @@ bestBox.onAdd = () => {
 bestBox.addTo(map);
 
 function renderBest() {
-  const box = bestBox.getContainer(); if (!box || !products.length) return;
+  const box = bestBox.getContainer()?.querySelector('.bbs'); if (!box || !products.length) return;
   const pool = plan ? plan.data.stations : stations;
   box.innerHTML = products.filter(p => p !== 'ARLA').map(pr => {
     const priced = pool.filter(s => s.prices[pr]);
@@ -52,20 +66,8 @@ function renderBest() {
   }).join('');
 }
 
-// botão Ajuda → WhatsApp (wa.me); só aparece se WHATSAPP_NUMBER estiver configurado no servidor
-let waNumber = '';
-const helpCtl = L.control({position: 'bottomleft'});
-helpCtl.onAdd = () => {
-  const a = L.DomUtil.create('a', 'helpbtn');
-  a.target = '_blank'; a.rel = 'noopener'; a.hidden = true; a.textContent = '💬 Ajuda';
-  L.DomEvent.disableClickPropagation(a);
-  a.onclick = () => {
-    const who = ($('#userName')?.textContent || '').replace('…', '').trim();
-    a.href = `https://wa.me/${waNumber}?text=` + encodeURIComponent('Olá! Preciso de ajuda com o Best Price.' + (who ? ` (${who})` : ''));
-  };
-  return a;
-};
-helpCtl.addTo(map);
+let waNumber = '5511999999999'; // telefone MOCK; o real vem de WHATSAPP_NUMBER no servidor
+
 
 const BRANDS = {IPIRANGA: '#1d4ed8', SHELL: '#eab308', BR: '#16a34a', BRANCA: '#64748b', PETRONAS: '#0d9488'};
 const SHORT = {'DIESEL S-10': 'S-10', 'DIESEL S-500': 'S-500', 'ARLA': 'ARLA'};
@@ -152,7 +154,7 @@ function render() {
   order.forEach((st, rank) => {
     let m = markers.get(st.id);
     if (!m) {
-      m = L.marker([st.lat, st.lon]).addTo(map).bindPopup(() => popup(st), {minWidth: 230, maxWidth: 280});
+      m = L.marker([st.lat, st.lon]).addTo(map).bindPopup(() => popup(st), {minWidth: 250, maxWidth: 300, autoPanPadding: [20, 20]});
       markers.set(st.id, m);
     }
     const pt = map.latLngToContainerPoint([st.lat, st.lon]);
@@ -188,7 +190,7 @@ function pickRoute(id) {
   if (selRoute) {
     const pts = selRoute.station_ids.map(i => stations.find(s => s.id === i)).filter(Boolean).map(s => [s.lat, s.lon]);
     if (pts.length) {
-      routeLine = L.polyline(pts, {color: '#0b5fff', weight: 4, opacity: .6, dashArray: '2 8'}).addTo(map);
+      routeLine = L.featureGroup([L.polyline(pts, {color: '#fff', weight: 11, opacity: .95, pane: 'rota'}), L.polyline(pts, {color: '#711CD4', weight: 6, opacity: 1, pane: 'rota'})]).addTo(map);
       map.fitBounds(L.latLngBounds(pts).pad(.2), {maxZoom: 11});
     }
   }
@@ -252,7 +254,7 @@ suggest('to', $('#toIn'), $('#toSug'));
 async function resolveCity(key, input) {
   if (chosen[key]) return chosen[key];
   const text = input.value.trim();
-  if (!text) throw new Error('Informe a cidade de ' + (key === 'from' ? 'saída.' : 'chegada.'));
+  if (!text) throw new Error('Informe a cidade de ' + (key === 'from' ? 'origem.' : 'destino.'));
   const res = await api('/api/geocode?q=' + encodeURIComponent(text));
   if (!res.length) throw new Error('Cidade não encontrada: ' + text);
   chosen[key] = res[0]; input.value = res[0].label;
@@ -280,7 +282,7 @@ function setPlan(p) {
   const end = (pt, txt) => L.marker(pt, {zIndexOffset: 500000, icon: L.divIcon({className: '', iconSize: [0, 0], html: `<div class="endpin">${txt}</div>`})});
   const g = p.data.geometry;
   planLine = L.featureGroup([
-    L.polyline(g, {color: '#fff', weight: 9, opacity: .9}), L.polyline(g, {color: '#0f4c81', weight: 5, opacity: .9}),
+    L.polyline(g, {color: '#fff', weight: 11, opacity: .95, pane: 'rota'}), L.polyline(g, {color: '#711CD4', weight: 6, opacity: 1, pane: 'rota'}),
     end(g[0], 'A'), end(g[g.length - 1], 'B')]).addTo(map);
   map.fitBounds(planLine.getBounds().pad(.08), {paddingTopLeft: [0, 70]});
   render(); renderPlan();
@@ -426,7 +428,7 @@ map.on('zoomend', render);
 (async () => {
   try {
     const cfg = await api('/api/config'); products = cfg.products; product = products[0];
-    waNumber = cfg.whatsapp || ''; helpCtl.getContainer().hidden = !waNumber;
+    if (cfg.whatsapp) waNumber = cfg.whatsapp;
     [stations, routes] = await Promise.all([api('/api/stations'), api('/api/routes')]);
   } catch (e) {
     if (e.message.startsWith('Sessão')) return;  // já redirecionando para o login
