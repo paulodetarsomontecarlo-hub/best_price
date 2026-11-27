@@ -2,6 +2,10 @@
 
 Histórico do projeto (mais recente primeiro). Branch de trabalho: `claude/trusting-bardeen-5gmp50`.
 
+## Rodovias nos postos
+- `data/rodovias.json` (nome do posto -> rodovia) + `apply_rodovias.py`: aplica no banco e no seed e refaz as rotas por rodovia. `rebuild_from_pluscodes.py` também respeita o arquivo.
+- SP-310 Washington Luís: Corumbataí (região de Rio Claro), Mirassol Km 446, Mirassol KM 450 e Interior Eventos (Cedral já estava). Inferidos pelo endereço antigo: Meneghetti (BR-116 Régis Bittencourt), Guará (SP-330), Alexandria (SP-270 Raposo Tavares), Via Mineira (SP-294). 28 de 36 postos com rodovia; nova rota SP-310 Washington Luís.
+
 ## Rodovias em azul em todos os zooms
 - Camada Esri World Transportation (recolorida para azul) sobre o fundo cinza; voltaram rodovias/ruas no zoom afastado. Nomes continuam acima da rota.
 

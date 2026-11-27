@@ -30,6 +30,10 @@ REF = {"corumbata": (-22.22, -47.62), "uberlandia": (-18.92, -48.28), "varzea gr
        "mirassol": (-20.81, -49.46), "candido mota": (-22.75, -50.39)}
 
 
+RODOVIAS = json.loads((server.ROOT / 'data' / 'rodovias.json').read_text(encoding='utf-8')) \
+    if (server.ROOT / 'data' / 'rodovias.json').exists() else {}
+
+
 def parse_place(text):
     t = re.sub(r",?\s*\d{5}-\d{3}\s*$", "", text.strip().lstrip(","))
     t = t.strip(" ,")
@@ -93,7 +97,7 @@ def main():
                 continue
             lat, lon = ip.recover(code, *ref)
         stations.append({"name": unit, "brand": brand.upper(), "city": city, "uf": uf,
-                         "highway": best["highway"] if best else "", "lat": round(lat, 6), "lon": round(lon, 6),
+                         "highway": RODOVIAS.get(unit) or (best["highway"] if best else ""), "lat": round(lat, 6), "lon": round(lon, 6),
                          "address": pc, "category": best["category"] if best else "", "geo_quality": "ok"})
         print(f"{unit[:40]:40} {city}/{uf}  {lat:.5f},{lon:.5f}  {'(herdou ' + best['highway'] + ')' if best and best['highway'] else ''}")
 

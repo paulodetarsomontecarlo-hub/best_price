@@ -65,7 +65,7 @@
    "brand": "IPIRANGA",
    "city": "Pariquera-Açu",
    "uf": "SP",
-   "highway": "",
+   "highway": "BR-116 Régis Bittencourt",
    "lat": -24.632687,
    "lon": -47.905688,
    "address": "938V+WP Pariquera-Açu, São Paulo",
@@ -149,7 +149,7 @@
    "brand": "MONTE CARLO",
    "city": "Corumbataí",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-310 Washington Luís",
    "lat": -22.257063,
    "lon": -47.702188,
    "address": "P7VX+54, Corumbataí - SP, 13540-000",
@@ -185,7 +185,7 @@
    "brand": "SHELL",
    "city": "Guará",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-330 Anhanguera",
    "lat": -20.429813,
    "lon": -47.834437,
    "address": "H5C8+36 Guará, São Paulo",
@@ -269,7 +269,7 @@
    "brand": "MONTE CARLO",
    "city": "São José do Rio Preto",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-310 Washington Luís",
    "lat": -20.814938,
    "lon": -49.457313,
    "address": "5GPV+23 Jardim do Cedro, São José do Rio Preto - São Paulo",
@@ -281,7 +281,7 @@
    "brand": "MONTE CARLO",
    "city": "Mirassol",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-310 Washington Luís",
    "lat": -20.813813,
    "lon": -49.481688,
    "address": "5GP9+F8 Jardim Alvorada, Mirassol - São Paulo",
@@ -293,7 +293,7 @@
    "brand": "IPIRANGA",
    "city": "Mirassol",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-310 Washington Luís",
    "lat": -20.811188,
    "lon": -49.492063,
    "address": "5GQ5+G5 Aeroporto, Mirassol - São Paulo",
@@ -389,7 +389,7 @@
    "brand": "MONTE CARLO",
    "city": "Cândido Mota",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-270 Raposo Tavares",
    "lat": -22.696437,
    "lon": -50.291562,
    "address": "8P35+C9 Cândido Mota, São Paulo",
@@ -425,7 +425,7 @@
    "brand": "SHELL",
    "city": "Gália",
    "uf": "SP",
-   "highway": "",
+   "highway": "SP-294 Comandante João Ribeiro de Barros",
    "lat": -22.264563,
    "lon": -49.518812,
    "address": "PFPJ+5F Gália, São Paulo",
@@ -459,7 +459,8 @@
    "stations": [
     11,
     13,
-    14
+    14,
+    15
    ]
   },
   {
@@ -476,6 +477,17 @@
    "stations": [
     34,
     18
+   ]
+  },
+  {
+   "name": "Rodovia SP-310 Washington Luís",
+   "highway": "SP-310 Washington Luís",
+   "stations": [
+    24,
+    23,
+    22,
+    17,
+    12
    ]
   }
  ]

@@ -21,6 +21,7 @@ Repositório: `paulodetarsomontecarlo-hub/best_price` (não usar o `fuel-prices/
 - `static/` — `index.html`, `app.js`, `style.css`, `login.html`, `admin.html`.
 - olc.py — decodificador Open Location Code (usado pelo importador genérico).
 - Documentação: README.md (visão geral), docs/API.md, docs/OPERACAO.md, docs/ARQUITETURA.md, docs/POSTOS.md (lista dos 36 postos), CHANGELOG.md. **Atualize-os junto com qualquer mudança de comportamento.**
+- `data/rodovias.json` + `apply_rodovias.py` — rodovia de cada posto (nome -> rodovia); rode `python apply_rodovias.py` no banco existente após editar; `rebuild_from_pluscodes.py` respeita o arquivo.
 - Importadores/scripts: `rebuild_from_pluscodes.py` (**fonte da verdade dos postos**), `check_pluscodes.py` (decoder de Plus Code), `import_clients.py` (clientes via CSV), `import_kml.py`, `import_stations.py`, `geocode.py` (legados).
 
 ## Dados dos postos
